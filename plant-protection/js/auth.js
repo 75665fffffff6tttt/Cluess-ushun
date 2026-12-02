@@ -43,7 +43,7 @@
     g.id = "auth-gate";
     g.innerHTML =
       '<div class="auth-card">' +
-        '<div class="auth-brand"><span class="auth-ico">🌿</span><div><b>АгроҲимоя</b><small>Ҳимояланган тизим</small></div></div>' +
+        '<div class="auth-brand"><span class="auth-ico">🌿</span><div><b>ФитоПрогноз</b><small>Ҳимояланган тизим</small></div></div>' +
         '<h2>Тизимга кириш</h2>' +
         '<label>Логин<input id="auth-user" autocomplete="username" placeholder="Логин"></label>' +
         '<label>Парол<input id="auth-pass" type="password" autocomplete="current-password" placeholder="Парол"></label>' +
