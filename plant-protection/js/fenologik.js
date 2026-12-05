@@ -1128,11 +1128,57 @@
   var gN = document.createElementNS(ns, "g"); gN.setAttribute("id", "nb"); svg.insertBefore(gN, svg.firstChild);
   var NB = [], npaths = [], nseries = {}, npheno = {};
   var PX0 = 55.9987, PY0 = 45.5901, PS = 58.3397; // uz-districts.js проекцияси (lon/lat → SVG)
+
+  // ===== Таг харита: OpenStreetMap маълумотлари, CARTO Voyager плиткалари =====
+  // Харита тенг масофали (lon/lat) проекцияда. Ҳар бир Web Mercator плиткаси ўзининг lon/lat чегараларига чўзиб қўйилади:
+  // плитка ичидаги кенглик бўйича фарқ < 1 px, шу сабабли туман чегаралари плиткалар билан мос тушади.
+  var gB = document.createElementNS(ns, "g"); gB.setAttribute("id", "basemap"); gB.setAttribute("pointer-events", "none");
+  svg.insertBefore(gB, svg.firstChild);
+  var gBL = document.createElementNS(ns, "g"); gBL.setAttribute("id", "baselabels"); gBL.setAttribute("pointer-events", "none");
+  svg.insertBefore(gBL, gI);
+  var BM_BASE = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",
+      BM_LBL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png";
+  var bmLayers = {}, bmT = 0, BM_R = (window.devicePixelRatio || 1) > 1 ? "@2x" : "";
+  function bmUrl(tpl, z, x, y) { return tpl.replace("{s}", "abcd".charAt((x + y) % 4)).replace("{z}", z).replace("{x}", x).replace("{y}", y).replace("{r}", BM_R); }
+  function mercY(lat) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; }
+  function tileLat(y, n) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; }
+  function bmFill(g, tpl, z, x0, x1, y0, y1) {
+    var key = g.id + ":" + z, L = bmLayers[key], n = 1 << z;
+    if (!L) { L = bmLayers[key] = { g: document.createElementNS(ns, "g"), t: {}, z: z, root: g }; }
+    g.appendChild(L.g); // жорий даража — устда, қолганлари юкланмагунча остида қолади
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
+      var k = x + "/" + y; if (L.t[k]) continue;
+      var lw = x / n * 360 - 180, le = (x + 1) / n * 360 - 180, ln = tileLat(y, n), ls = tileLat(y + 1, n);
+      var im = document.createElementNS(ns, "image");
+      im.setAttribute("x", ((lw - PX0) * PS).toFixed(2)); im.setAttribute("y", ((PY0 - ln) * PS).toFixed(2));
+      im.setAttribute("width", ((le - lw) * PS + 0.25).toFixed(2)); im.setAttribute("height", ((ln - ls) * PS + 0.25).toFixed(2));
+      im.setAttribute("preserveAspectRatio", "none"); im.setAttribute("href", bmUrl(tpl, z, x, y));
+      L.g.appendChild(im); L.t[k] = 1;
+    }
+  }
+  function bmUpdate() {
+    bmT = 0;
+    var t = xform(); if (!t.sc || !t.r.width) return;
+    var wx0 = vb[0] - t.ox / t.sc, wx1 = vb[0] + (t.r.width - t.ox) / t.sc, wy0 = vb[1] - t.oy / t.sc, wy1 = vb[1] + (t.r.height - t.oy) / t.sc;
+    var lonW = wx0 / PS + PX0, lonE = wx1 / PS + PX0, latN = Math.min(84, PY0 - wy0 / PS), latS = Math.max(-84, PY0 - wy1 / PS);
+    var z = Math.max(4, Math.min(12, Math.round(Math.log(PS * t.sc * 360 / 256) / Math.LN2))), n = 1 << z;
+    var cl = function (v) { return Math.max(0, Math.min(n - 1, v)); };
+    var x0 = cl(Math.floor((lonW + 180) / 360 * n)), x1 = cl(Math.floor((lonE + 180) / 360 * n)), y0 = cl(Math.floor(mercY(latN) * n)), y1 = cl(Math.floor(mercY(latS) * n));
+    bmFill(gB, BM_BASE, z, x0, x1, y0, y1);
+    if (z >= 8) { gBL.style.display = ""; bmFill(gBL, BM_LBL, z, x0, x1, y0, y1); } else gBL.style.display = "none";
+    Object.keys(bmLayers).forEach(function (k) { var L = bmLayers[k]; if (Math.abs(L.z - z) > 2) { L.root.removeChild(L.g); delete bmLayers[k]; } });
+  }
+  function bmSched() { if (!bmT) bmT = setTimeout(bmUpdate, 120); }
+  (function () {
+    var a = document.createElement("div"); a.className = "bm-attr";
+    a.innerHTML = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a> · Open-Meteo';
+    map.parentNode.appendChild(a);
+  })();
   var tip = document.getElementById("zktip");
 
   // ===== Zoom / Pan =====
   var base = fullVB.split(/\s+/).map(Number), vb = base.slice(), MINW = base[2] * 0.045;
-  function applyVB() { svg.setAttribute("viewBox", vb.join(" ")); }
+  function applyVB() { svg.setAttribute("viewBox", vb.join(" ")); bmSched(); }
   function xform() { var r = svg.getBoundingClientRect(); var sc = Math.min(r.width / vb[2], r.height / vb[3]); return { r: r, sc: sc, ox: (r.width - vb[2] * sc) / 2, oy: (r.height - vb[3] * sc) / 2 }; }
   function toWorld(cx, cy) { var t = xform(); return [vb[0] + (cx - t.r.left - t.ox) / t.sc, vb[1] + (cy - t.r.top - t.oy) / t.sc]; }
   function clampVB() {
@@ -2665,11 +2711,15 @@
       var k = Math.round((new Date(p0[0], i, 1, 12) - d0) / 86400000);
       return k < WXR.days ? '<span style="left:' + (k / (WXR.days - 1) * 100) + '%">' + m + '</span>' : '';
     }).join("");
+    // тезкор кунлар: бугун ва прогноз кунлари (сана + ҳафта куни)
+    var WD = LANG === "ru" ? ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"] : ["Якш", "Душ", "Сеш", "Чор", "Пай", "Жум", "Шан"];
+    var qd = (PAST ? [] : [0, 3, 7, 10, 14]).map(function (o) { return tIdx + o; }).filter(function (k) { return k < WXR.days; });
+    var chips = qd.map(function (k) { var d = dayAt(k); return '<button type="button" class="tl-day" data-k="' + k + '"><b>' + d.getDate() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + '</b><span>' + (k === tIdx ? todayLbl : WD[d.getDay()]) + '</span></button>'; }).join("");
     box.innerHTML =
-      '<div class="tl-row"><b class="tl-lbl">📅 ' + T.tlLabel + ':</b>' +
-      '<span class="tl-date" id="tl-date"></span>' +
-      '<button type="button" class="tl-btn" id="tl-today">' + todayLbl + '</button>' +
-      '<button type="button" class="tl-btn tl-play" id="tl-play">' + T.tlPlay + '</button></div>' +
+      '<div class="tl-row"><button type="button" class="tl-play" id="tl-play" title="' + T.tlPlay.replace(/^\S+\s*/, "") + '" aria-label="' + T.tlPlay + '">▶</button>' +
+      '<div class="tl-days">' + chips + '</div>' +
+      '<div class="tl-now"><span class="tl-date" id="tl-date"></span>' +
+      '<button type="button" class="tl-btn" id="tl-today">' + todayLbl + '</button></div></div>' +
       '<div class="tl-track"><input type="range" id="tl-range" min="0" max="' + (WXR.days - 1) + '" step="1" value="' + cur + '" aria-label="' + T.tlLabel + '">' +
       '<div class="tl-todaymark" style="left:' + (tIdx / (WXR.days - 1) * 100) + '%" title="' + T.tlToday + '"></div>' +
       '<div class="tl-fc" style="left:' + (tIdx / (WXR.days - 1) * 100) + '%;width:' + ((WXR.days - 1 - tIdx) / (WXR.days - 1) * 100) + '%"></div></div>' +
@@ -2681,16 +2731,18 @@
     function label(k) {
       var d = dayAt(k), tag = k === tIdx ? todayLbl.toLowerCase() : (k > tIdx ? T.tlFc : T.tlPast);
       lab.innerHTML = fmtDate(d) + ' ' + d.getFullYear() + ' <span class="tl-tag' + (k > tIdx ? ' fc' : '') + '">' + tag + '</span>';
+      [].forEach.call(box.querySelectorAll(".tl-day"), function (b) { b.classList.toggle("on", +b.getAttribute("data-k") === k); });
     }
     function go(k) { label(k); if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { raf = 0; refreshAt(dayAt(k)); }); }
-    function stop() { if (tlPlay) { clearInterval(tlPlay); tlPlay = null; document.getElementById("tl-play").textContent = T.tlPlay; } }
+    function stop() { if (tlPlay) { clearInterval(tlPlay); tlPlay = null; var pb = document.getElementById("tl-play"); pb.textContent = "▶"; pb.classList.remove("on"); } }
     label(cur);
     rng.addEventListener("input", function () { go(+rng.value); });
     document.getElementById("tl-today").addEventListener("click", function () { stop(); rng.value = tIdx; go(tIdx); });
+    [].forEach.call(box.querySelectorAll(".tl-day"), function (b) { b.addEventListener("click", function () { stop(); var k = +b.getAttribute("data-k"); rng.value = k; go(k); }); });
     document.getElementById("tl-play").addEventListener("click", function () {
       if (tlPlay) { stop(); return; }
       if (+rng.value >= WXR.days - 1) rng.value = 0;
-      this.textContent = T.tlPause;
+      this.textContent = "⏸"; this.classList.add("on");
       tlPlay = setInterval(function () {
         var k = Math.min(WXR.days - 1, +rng.value + 3); rng.value = k; go(k);
         if (k >= WXR.days - 1) stop();
@@ -3025,6 +3077,49 @@
   };
 
   var wrap = stage.parentElement;
+
+  // ===== Юқори панел: саҳифа номи, жой бўйича (геолокация) ва туман қидириш =====
+  (function () {
+    if (document.querySelector(".fp-bar")) return;
+    var TT = LANG === "ru" ? { loc: "Моё место", q: "Поиск района…", out: "Ваше местоположение вне Узбекистана.", err: "Не удалось определить местоположение." }
+                           : { loc: "Жойлашув", q: "Туман қидириш…", out: "Сиз Ўзбекистон ҳудудидан ташқаридасиз.", err: "Жойлашувни аниқлаб бўлмади." };
+    var bar = document.createElement("div"); bar.className = "fp-bar";
+    var ttl = (document.title || "").split(" — ")[0];
+    var opts = items.map(function (it, i) { return '<option value="' + esc(dname(it) + " (" + rname(regById[it.r]) + ")") + '"></option>'; }).join("");
+    bar.innerHTML = '<div class="fp-ttl"><img src="img/icon-192.png" alt=""><span>' + esc(ttl) + '</span></div>' +
+      '<div class="fp-act"><button type="button" class="fp-loc">📍<b>' + TT.loc + '</b></button>' +
+      '<label class="fp-q"><span>🔍</span><input type="search" list="fp-dl" placeholder="' + TT.q + '" aria-label="' + TT.q + '"></label>' +
+      '<datalist id="fp-dl">' + opts + '</datalist></div>';
+    wrap.parentNode.insertBefore(bar, wrap);
+    function pickDist(i) {
+      selDist = { t: "u", i: i };
+      svg.insertBefore(paths[i], svg.querySelector("#desertlayer") || svg.querySelector("#uzborder") || gl);
+      curReg = null; drill(i); paint(); renderDistrict();
+    }
+    var inp = bar.querySelector("input");
+    function find() {
+      var v = inp.value.trim().toLowerCase(); if (!v) return;
+      for (var i = 0; i < items.length; i++) {
+        var a = (dname(items[i]) + " (" + rname(regById[items[i].r]) + ")").toLowerCase();
+        if (a === v || dname(items[i]).toLowerCase() === v) { pickDist(i); inp.blur(); return; }
+      }
+    }
+    inp.addEventListener("change", find);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") find(); });
+    var me = null;
+    bar.querySelector(".fp-loc").addEventListener("click", function () {
+      if (!navigator.geolocation) { alert(TT.err); return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var la = pos.coords.latitude, lo = pos.coords.longitude, best = -1, bd = 1e9;
+        window.UZ_GEO.forEach(function (g, i) { var d = Math.pow(g[0] - la, 2) + Math.pow((g[1] - lo) * Math.cos(la * Math.PI / 180), 2); if (d < bd) { bd = d; best = i; } });
+        if (best < 0 || Math.sqrt(bd) > 0.7) { alert(TT.out); return; }
+        var p = pj(lo, la);
+        if (!me) { me = document.createElementNS(ns, "circle"); me.setAttribute("class", "fp-me"); me.setAttribute("r", "3.2"); }
+        me.setAttribute("cx", p[0]); me.setAttribute("cy", p[1]); svg.appendChild(me);
+        pickDist(best);
+      }, function () { alert(TT.err); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+  })();
   // кенг экранда — кенгроқ саҳна (харита каттароқ), телефонда — эски квадрат (матн кичраймаслиги учун)
   // тор экранда легенда саҳнадан ташқарига (харита остига) чиқарилади — кичраймайди ва ўқилади (css/style.css: .lg-out)
   var lgEl = document.getElementById("legend"), lgHome = lgEl && lgEl.parentNode;
@@ -3038,6 +3133,7 @@
     lgPlace(!wide);
     stage.style.width = W + "px"; stage.style.height = H + "px"; stage.classList.toggle("narrow", !wide);
     stage.style.transform = "scale(" + s + ")"; wrap.style.height = (H * s) + "px";
+    bmSched();
   }
   fit(); window.addEventListener("resize", fit);
   if (window.ResizeObserver) { try { new ResizeObserver(fit).observe(wrap); } catch (e) {} }

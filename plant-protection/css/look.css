@@ -1,0 +1,83 @@
+/* Прогноз хариталарининг кўриниши: тўқ кўк юқори панел, таг харита (OSM · CARTO),
+   харита устидаги оқ сана белгиси ва легенда, пастда — тўқ панелдаги вақт шкаласи.
+   Саҳифалардаги ички <style> дан кейин уланади, шунинг учун уларнинг устидан ёзади. */
+:root{--fp-navy:#0f2236;--fp-navy2:#1b3553;--fp-sky:#8fcaff;--fp-orange:#f28c18;--fp-green:#2e9d4a}
+
+/* --- юқори панел --- */
+.fp-bar{max-width:1180px;margin:0 auto;background:var(--fp-navy);color:#fff;border-radius:16px 16px 0 0;
+  padding:12px 16px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.fp-bar .fp-ttl{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:.2px;flex:1 1 auto;min-width:0}
+.fp-bar .fp-ttl img{width:38px;height:38px;border-radius:10px;background:#fff;flex:0 0 auto}
+.fp-bar .fp-ttl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-bar .fp-act{display:flex;align-items:center;gap:10px;flex:1 1 360px;justify-content:flex-end}
+.fp-bar .fp-loc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:86px;height:52px;
+  border:none;border-radius:12px;background:var(--fp-green);color:#fff;font:inherit;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fp-bar .fp-loc b{font-size:12.5px;font-weight:700}
+.fp-bar .fp-loc:active{transform:scale(.96)}
+.fp-bar .fp-q{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:26px;height:52px;padding:0 18px;color:#555}
+.fp-bar .fp-q input{flex:1;min-width:0;border:none;outline:none;font:inherit;font-size:17px;background:transparent;color:#1c2b39}
+.fp-bar + .zk-wrap{border-radius:0 0 16px 16px}
+
+/* --- таг харита --- */
+.stage .uzmap svg path[data-i]{fill-opacity:.8}
+.stage .uzmap svg #nb path{fill-opacity:.3}
+.stage .mapwrap{background:#f2efe9}
+.stage .bm-attr{position:absolute;right:8px;bottom:4px;z-index:6;font-size:11px;color:#555;background:rgba(255,255,255,.8);
+  padding:1px 6px;border-radius:4px;pointer-events:auto}
+.stage .bm-attr a{color:#2b6cb0;text-decoration:none}
+.stage .uzmap svg .fp-me{fill:#1e88e5;stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
+
+/* --- харита устидаги сана белгиси --- */
+.stage .bigdate .bd-d{background:#fff;border-radius:18px;padding:10px 22px;box-shadow:0 4px 16px rgba(0,0,0,.2);color:#0d1b2a}
+.stage .bigdate .bd-s{background:rgba(255,255,255,.9);border-radius:10px;padding:3px 10px;display:inline-block}
+
+/* --- легенда --- */
+.stage .legend{border-radius:14px;border:none;box-shadow:0 4px 16px rgba(0,0,0,.16)}
+
+/* --- вақт шкаласи: тўқ панел --- */
+.feno-time{background:var(--fp-navy);border:none;color:#e8f0f8;border-radius:18px;padding:14px 18px 12px;box-shadow:0 6px 24px rgba(0,0,0,.16)}
+.feno-time .tl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.feno-time .tl-play{width:58px;height:58px;border-radius:50%;border:none;background:#1e6fd9;color:#fff;font-size:24px;line-height:1;
+  cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.3);margin:0}
+.feno-time .tl-play.on{background:var(--fp-orange)}
+.feno-time .tl-days{display:flex;gap:8px;flex:1 1 auto;flex-wrap:wrap}
+.feno-time .tl-day{flex:1 1 90px;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:12px;
+  border:none;background:var(--fp-navy2);color:#fff;font:inherit;cursor:pointer}
+.feno-time .tl-day b{font-size:17px}
+.feno-time .tl-day span{font-size:13.5px;opacity:.9}
+.feno-time .tl-day.on{background:var(--fp-sky);color:#0d2238}
+.feno-time .tl-now{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.feno-time .tl-date{color:#fff;min-width:0;font-size:16px}
+.feno-time .tl-tag{background:#25466b;color:#cfe4ff}
+.feno-time .tl-tag.fc{background:#5a3a10;color:#ffd59a}
+.feno-time .tl-btn{background:transparent;color:#cfe4ff;border:1.5px solid #3b5b80}
+.feno-time .tl-btn:hover{background:#1b3553;border-color:var(--fp-sky)}
+.feno-time .tl-track input{accent-color:#2f8cff}
+.feno-time .tl-todaymark{background:#fff}
+.feno-time .tl-fc{background:repeating-linear-gradient(45deg,#7a5420 0 5px,#3a2c18 5px 10px)}
+.feno-time .tl-ticks span,.feno-time .tl-hint{color:#9fb4cc}
+.feno-time .tl-meta{border-top-color:#2b4566;color:#b9cbe0}
+.feno-time .tl-meta a{color:var(--fp-sky)}
+.feno-time .tl-fresh.stale{color:#ffb074}
+.feno-time .tl-yr select{background:#1b3553;color:#fff;border-color:#3b5b80}
+
+@media (max-width:640px){
+  .fp-bar{border-radius:12px 12px 0 0;padding:10px 10px}
+  .fp-bar .fp-ttl{font-size:18px}
+  .fp-bar .fp-ttl img{width:32px;height:32px}
+  .fp-bar .fp-act{flex-basis:100%}
+  .fp-bar .fp-loc{min-width:74px;height:46px}
+  .fp-bar .fp-q{height:46px}
+  .fp-bar + .zk-wrap{border-radius:0 0 12px 12px}
+  .feno-time .tl-play{width:48px;height:48px;font-size:20px}
+  .feno-time .tl-days{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:6px}
+  .feno-time .tl-day{flex:1 1 0;min-width:0;padding:6px 2px}
+  .feno-time .tl-day:nth-child(n+5){display:none}
+  .feno-time .tl-ticks span:nth-child(even){display:none}
+  .feno-time .tl-day b{font-size:15px}
+  .feno-time .tl-now{flex-basis:100%}
+}
+@media print{.fp-bar{display:none}}
+/* чўл (экин йўқ) қатлами — таг харита кўриниб турсин */
+.stage .uzmap svg #desertlayer{opacity:.55}
+.feno-ctl.titleband > .title{display:none}
