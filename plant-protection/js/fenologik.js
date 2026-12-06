@@ -259,9 +259,29 @@
   // SEIR модели (scripts/seir.py → data/seir.json): кўринадиган касаллик, % (тахминий, умумий хавф ёнида)
   // ===== 🌊 ENSO мавсум олди сигнали (data/enso-signal.json, scripts/enso-analysis.py; NOAA ONI) — ноябр–апрел =====
   var ENSO = null, ENSO_SEAS = { DJF: [11, 1], JFM: [0, 2], FMA: [1, 3], MAM: [2, 4], AMJ: [3, 5], MJJ: [4, 6], JJA: [5, 7], JAS: [6, 8], ASO: [7, 9], SON: [8, 10], OND: [9, 11], NDJ: [10, 0] };
+  // APCC ENSO огоҳлантириш ҳолати (data/enso-alert.json — APCC ойлик прогнозидан, ҳар ойнинг 15-санасидан кейин янгиланади)
+  var ENSOA = null;
+  var APCC_C = { L: "#3b3bd9", LA: "#7a7ae8", LW: "#c4c4f5", N: "#a8a8a8", EW: "#f8bcbc", EA: "#ee5a5a", E: "#d7191c" };
+  var APCC_N = LANG === "ru"
+    ? { L: "Ла-Нинья", LA: "Ла-Нинья: тревога", LW: "Ла-Нинья: наблюдение", N: "Нейтрально", EW: "Эль-Ниньо: наблюдение", EA: "Эль-Ниньо: тревога", E: "Эль-Ниньо" }
+    : { L: "La Niña", LA: "La Niña огоҳлантириш", LW: "La Niña кутилмоқда (Watch)", N: "Нейтрал", EW: "El Niño кутилмоқда (Watch)", EA: "El Niño огоҳлантириш (Alert)", E: "El Niño" };
+  function apccHtml() {
+    var A = ENSOA; if (!A || !A.status) return "";
+    var d = A.issued.split("-"), ds = (+d[2]) + " " + (T.monthsGen || T.monthsFull)[+d[1] - 1].toLowerCase() + " " + d[0];
+    var h = '<div class="rs-apcc"><b>' + (LANG === "ru" ? "Система оповещения ENSO APCC" : "APCC ENSO огоҳлантириш тизими") + ':</b> ' +
+      '<span class="ap-st" style="background:' + APCC_C[A.status] + '">' + APCC_N[A.status] + '</span> <span class="ra-p">(' + (LANG === "ru" ? "прогноз от " : "прогноз санаси: ") + ds + ')</span>';
+    var yrs = Object.keys(A.hist || {}).sort().slice(-2);
+    if (yrs.length) {
+      h += '<table class="ap-h"><tr><th></th>' + T.months.map(function (m) { return "<th>" + m.charAt(0) + "</th>"; }).join("") + "</tr>";
+      yrs.forEach(function (y) { h += "<tr><th>" + y + "</th>" + A.hist[y].map(function (c, i) { return '<td title="' + T.months[i] + " " + y + (c ? ": " + APCC_N[c] : "") + '" style="background:' + (c ? APCC_C[c] : "#fff") + '"></td>'; }).join("") + "</tr>"; });
+      h += "</table>";
+    }
+    return h + '<div class="ra-p">' + (A[LANG] || A.uz || "") + ' <a href="' + A.url + '" target="_blank" rel="noopener">APCC</a></div></div>';
+  }
   function ensoHtml() {
     var E = ENSO, m = new Date().getMonth();
-    if (!E || !E.last || PAST || !(m >= 10 || m <= 3)) return "";
+    if (PAST || !(m >= 10 || m <= 3)) return "";
+    if (!E || !E.last) { var ap = apccHtml(); return ap ? '<div class="rs-enso"><b>🌊 ' + T.enTitle + "</b>" + ap + "</div>" : ""; }
     var L = E.last, v = L.oni, a = Math.abs(v), mm = ENSO_SEAS[L.season] || [0, 0], MF = T.monthsFull;
     var per = MF[mm[0]].toLowerCase() + "–" + MF[mm[1]].toLowerCase() + " " + L.year;
     var str = a >= 2 ? T.enVeryStrong : a >= 1.5 ? T.enStrong : a >= 1 ? T.enModerate : T.enWeak;
@@ -274,7 +294,7 @@
     if (L.phase === "elnino") { var A = E.an.elnino; o.YS = A.years.join(", "); o.K = A.inf_above; o.N = A.n; o.ST = A.strong; t = T.enElNino; }
     else if (L.phase === "lanina") { var B = E.an.lanina; o.YS = B.years.join(", "); o.K = B.inf_below; o.N = B.n; o.ST = B.strong; t = T.enLaNina; }
     else t = T.enNeutral;
-    return '<div class="rs-enso"><b>🌊 ' + T.enTitle + "</b><br>" + sub(t, o) + '<div class="ra-p">' + sub(T.enNote, o) + "</div></div>";
+    return '<div class="rs-enso"><b>🌊 ' + T.enTitle + "</b><br>" + sub(t, o) + '<div class="ra-p">' + sub(T.enNote, o) + "</div>" + apccHtml() + "</div>";
   }
   var SEIR = null;
   function seirVal(k, d) {
@@ -2804,6 +2824,8 @@
         .then(function (o) { if (o && o.d) { OW = o; if (MAPMODE === "ow") { paint(); renderLegend(); renderDistrict(); } } });
       fetch("data/enso-signal.json?h=" + stamp).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (o) { if (o && o.last) { ENSO = o; if (isRustMode()) renderRustSum(); } });
+      fetch("data/enso-alert.json?h=" + stamp).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        .then(function (o) { if (o && o.status) { ENSOA = o; if (isRustMode()) renderRustSum(); } });
       fetch("data/seir.json?h=" + stamp).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (o) { if (o && o.d) { SEIR = o; if (isRustMode()) { paint(); renderDistrict(); } } });
       }

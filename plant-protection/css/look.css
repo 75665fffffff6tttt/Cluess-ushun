@@ -81,3 +81,9 @@
 /* чўл (экин йўқ) қатлами — таг харита кўриниб турсин */
 .stage .uzmap svg #desertlayer{opacity:.55}
 .feno-ctl.titleband > .title{display:none}
+/* APCC ENSO огоҳлантириш ҳолати */
+.rs-apcc{margin-top:8px;padding-top:7px;border-top:1px dashed #b3cde8}
+.rs-apcc .ap-st{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:800;font-size:13px}
+.rs-apcc .ap-h{border-collapse:separate;border-spacing:2px;margin:6px 0 2px;font-size:10.5px;color:#455a64}
+.rs-apcc .ap-h td{width:16px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08)}
+.rs-apcc .ap-h th{font-weight:600;padding:0 3px 0 0;text-align:center}
