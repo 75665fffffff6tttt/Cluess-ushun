@@ -313,9 +313,16 @@
     if (out) wrap.parentNode.insertBefore(lgEl, wrap.nextSibling); else lgHome.appendChild(lgEl);
     lgEl.classList.toggle("lg-out", out); stage.classList.toggle("lgout", out);
   }
+  // тор экранда экин ва зараркунанда тугмалари ҳам саҳнадан ташқарига чиқади — телефонда босишга етарли катталикда қолади
+  var tbEl = stage.querySelector(".titleband");
+  function tbPlace(out) {
+    if (!tbEl || tbEl.classList.contains("tb-out") === out) return;
+    if (out) wrap.parentNode.insertBefore(tbEl, wrap); else stage.insertBefore(tbEl, stage.firstChild);
+    tbEl.classList.toggle("tb-out", out); stage.classList.toggle("tbout", out);
+  }
   function fit() {
     var w = wrap.clientWidth, wide = w >= 760, W = wide ? 1500 : 1080, H = wide ? 1180 : 1080, sc = w / W;
-    lgPlace(!wide);
+    lgPlace(!wide); tbPlace(!wide); stage.classList.toggle("narrow", !wide);
     stage.style.width = W + "px"; stage.style.height = H + "px";
     stage.style.transform = "scale(" + sc + ")"; wrap.style.height = (H * sc) + "px";
   }
