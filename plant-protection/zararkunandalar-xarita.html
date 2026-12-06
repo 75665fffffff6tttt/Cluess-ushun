@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>Зараркунандалар харитаси — ФитоПрогноз</title>
 <meta name="description" content="Ўзбекистон вилоятлари бўйича ғўза зараркунандалари тарқалиш хавфи — 2026 узоқ муддатли башорат асосида интерактив харита.">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <style>
   .zk-wrap{width:100%;max-width:1180px;margin:0 auto;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
   .stage{width:1080px;height:1080px;transform-origin:top left;background:linear-gradient(180deg,#f3f9ff 0%,#eaf4ef 100%);
@@ -64,6 +64,21 @@
   .zk-caption{max-width:1180px;margin:14px auto 0;font-size:13px;color:var(--text-muted,#667);text-align:center}
 </style>
   <script src="js/auth.js?v=6"></script>
+<style>
+  /* телефонда: экин ва зараркунанда тугмалари саҳнадан ташқарида, бармоқ билан босишга етарли катталикда */
+  .tb-out{max-width:1180px;margin:0 auto 12px;padding:4px 2px}
+  .tb-out .selrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tb-out .sellab{flex-basis:100%;font-size:14px;font-weight:700;color:#5a7a6a}
+  .tb-out .cropsel,.tb-out .pestsel{display:flex;flex-wrap:wrap;gap:6px}
+  .tb-out .pbtn,.tb-out .cbtn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:20px;cursor:pointer}
+  .tb-out .pbtn{border:1.5px solid #cfe0cf;background:#fff;color:#2e5d3a}
+  .tb-out .pbtn.on{background:#1b5e20;color:#fff;border-color:#1b5e20}
+  .tb-out .cbtn{border:1.5px solid #d8c9a8;background:#fffdf5;color:#7a5c1e}
+  .tb-out .cbtn.on{background:#a9701c;color:#fff;border-color:#a9701c}
+  .stage.tbout .mapwrap{top:30px}
+  .stage.narrow .zoomctl{gap:16px}
+  .stage.narrow .zoomctl button{width:110px;height:110px;font-size:56px;border-radius:24px}
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -92,7 +107,7 @@
   <div class="main-area">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-expanded="false" aria-label="Менюни очиш">☰</button>
-      <h1 class="topbar-title">Зараркунандалар харитаси</h1>
+      <div class="topbar-title">Зараркунандалар харитаси</div>
       <div class="lang-switch">
         <a href="zararkunandalar-xarita.html" aria-current="true">ЎЗ</a>
         <a href="zararkunandalar-xarita.ru.html">РУ</a>
@@ -130,7 +145,7 @@
 <script src="js/main.js?v=3"></script>
 <script src="js/uz-districts.js?v=5"></script>
 <script src="js/uz-pest-forecast.js?v=1"></script>
-<script src="js/zararkunandalar.js?v=10"></script>
+<script src="js/zararkunandalar.js?v=11"></script>
 <script src="js/counter.js?v=3"></script>
 </body>
 </html>

@@ -87,3 +87,9 @@
 .rs-apcc .ap-h{border-collapse:separate;border-spacing:2px;margin:6px 0 2px;font-size:10.5px;color:#455a64}
 .rs-apcc .ap-h td{width:16px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08)}
 .rs-apcc .ap-h th{font-weight:600;padding:0 3px 0 0;text-align:center}
+/* телефонда бармоқ билан босишга етарли катталик (саҳна ~0,36 марта кичраяди) */
+.stage.narrow .zoomctl{gap:16px}
+.stage.narrow .zoomctl button{width:110px;height:110px;font-size:56px;border-radius:24px}
+.stage.narrow .bm-attr{font-size:26px;padding:4px 12px}
+.feno-time .tl-yr select{min-height:38px}
+.rust-sum .yc-load{min-height:40px;margin-top:4px}
