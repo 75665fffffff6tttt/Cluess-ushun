@@ -10,6 +10,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,12 +35,16 @@ def parse(txt):
 def main():
     txt, src = None, None
     for u in URLS:
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "agrohimoya-enso/1.0"}), timeout=60) as r:
-                txt, src = r.read().decode("utf-8", "replace"), u
+        for k in range(3):  # NOAA сервери баъзан жавоб бермайди — 3 марта уриниш
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "agrohimoya-enso/1.0"}), timeout=90) as r:
+                    txt, src = r.read().decode("utf-8", "replace"), u
+                break
+            except Exception as e:
+                print("ONI олинмади (%d):" % (k + 1), u, e, file=sys.stderr)
+                time.sleep(30 * (k + 1))
+        if txt:
             break
-        except Exception as e:
-            print("ONI олинмади:", u, e, file=sys.stderr)
     if not txt:
         return 1
     s = parse(txt)
